@@ -12,12 +12,14 @@ Personal rules and guidelines for project, file, report and code management, for
 - **Commit guard:** blocks commits and pull requests that attribute Claude, and commits whose staged changes include `.env` files, private keys or text that looks like an API key or token.
 
 ## Install
-On any machine with Claude Code and an SSH key added to the `TalalMajeed` GitHub account (the repository is private):
+On any machine with Claude Code, in a session:
 ```
-/plugin marketplace add git@github.com:TalalMajeed/panther.git
+/plugin marketplace add TalalMajeed/panther
 /plugin install panther@panther
 ```
-Keep the local copy in `~/development/panther` (Panther fundamental rule).
+Or from a terminal: `claude plugin marketplace add TalalMajeed/panther`, then `claude plugin install panther@panther`. The next session loads the rules and hooks and starts the GUI.
+
+To work on Panther itself, clone it into `~/development/panther` (Panther fundamental rule): `git clone git@github.com:TalalMajeed/panther.git ~/development/panther`.
 
 ## Update
 After pushing changes, on each machine:
