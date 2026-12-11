@@ -35,7 +35,7 @@ Follow a framework's own layout (Next.js, Django, Flutter...) inside the project
 Keep it short: the stack, commands to run/test/build, and any project rule that differs from Panther's.
 
 ## Starting a project
-Prefer the `/panther:new-project` command, which builds this layout. Initialize git with `main` as the default branch, and create the GitHub repository (private by default) only when the user asks.
+Prefer the `/panther:new-project` command, which builds this layout. Initialize git with `master` as the default branch (Panther fundamental rule), and create the GitHub repository (private by default) only when the user asks.
 
 ## Archiving
 Finished or abandoned projects move to `~/Development/_archive/<project-name>` rather than being deleted.

@@ -4,8 +4,10 @@ Personal rules and guidelines for project, file, report and code management, for
 
 ## What it does
 - **Core rules every session:** a short rule set (`rules/core.md`) is loaded into every Claude Code session, so every agent and subagent follows it.
-- **Skills** with the details, loaded when the work calls for them: `project-management`, `file-management`, `reports`, `code-management`.
-- **Commands:** `/panther:new-project <name> [description]` creates a project with the standard layout; `/panther:audit` checks the current project against the rules.
+- **Skills** with the details, loaded when the work calls for them: `project-management`, `file-management`, `reports`, `code-management`, `worktrees`.
+- **Commands:** `/panther:new-project <name> [description]` creates a project with the standard layout; `/panther:audit` checks the current project against the rules; `/panther:worktree new|list|done` manages worktrees; `/panther:clear` removes every Panther worktree on the computer.
+- **Worktrees:** `.panther.<repo>.<name>` beside the repository, sharing dependencies, with copied databases and a generated `.env`; other kinds of worktree are blocked.
+- **Repository check:** at session start, flags a repository missing `CLAUDE.md` or `README.md`, outside `~/Development`, or badly named.
 - **Commit guard:** blocks commits and pull requests that attribute Claude, and commits whose staged changes include `.env` files, private keys or text that looks like an API key or token.
 
 ## Install

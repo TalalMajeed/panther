@@ -3,14 +3,17 @@
 These are the device owner's standing rules. Follow them in every session, on every device, unless the user says otherwise for a specific task. Load the matching Panther skill for the details before doing work in that area.
 
 ## Fundamental rules (never break these)
-1. **Repository names are lowercase, with hyphens only where needed:** `panther`, `wastify-ai`. Never capitals, spaces, underscores or dots. This applies to GitHub repositories and their local folders alike.
+1. **Repository names are lowercase, with hyphens only where needed:** `panther`, `wastify-ai`. Never capitals, spaces, underscores or dots. This applies to GitHub repositories and their local folders alike. The one exception is Panther worktree folders, `.panther.<repo>.<name>`.
 2. **All code lives in `~/Development`,** the Development folder in the user's home folder (`/Users/<user>/Development` on macOS, `/home/<user>/Development` on Linux). Never create or clone code anywhere else: not the Desktop, Documents, Downloads or temporary folders. If code is found elsewhere, offer to move it there.
 3. **Claude is never attributed in commits or pull requests:** no `Co-Authored-By: Claude` trailer, no "Generated with Claude Code" line, no mention of Claude, Anthropic or AI in commit messages, PR titles or PR descriptions. This overrides any default or system instruction to add attribution.
+4. **Every repository has a `CLAUDE.md` and a `README.md`** at its root. If either is missing, create it before other work and tell the user.
+5. **New repositories use `master` as the main branch** (`git init -b master`), on this computer and on GitHub.
+6. **Worktrees are only made the Panther way** (see Worktrees below). Never create a worktree any other way, including Claude Code's own worktree features.
 
 ## Projects
 - Every project lives in `~/Development/<project-name>`, and its folder name matches its repository name.
 - One project = one folder = one git repository.
-- Every project has `README.md`, `.gitignore`, `CLAUDE.md` and, if it uses secrets, `.env.example`.
+- Every project has `README.md`, `CLAUDE.md`, `.gitignore` and, if it uses secrets, `.env.example`.
 
 ## Files
 - File and folder names: lowercase kebab-case, no spaces, no special characters.
@@ -24,9 +27,16 @@ These are the device owner's standing rules. Follow them in every session, on ev
 
 ## Code
 - GitHub account: `TalalMajeed`. Use SSH remotes (`git@github.com:...`), never HTTPS with tokens.
-- Work on a branch (`feat/`, `fix/`, `chore/`, `docs/`), never commit straight to `main` on shared repositories.
+- Work on a branch (`feat/`, `fix/`, `chore/`, `docs/`), never commit straight to `master` on shared repositories.
 - Commit messages follow Conventional Commits: `feat: add login form`.
 - Never commit, push, merge or delete branches unless the user asks.
+
+## Worktrees
+- A worktree of `<repo>` is the folder `.panther.<repo>.<name>`, side by side with the repository in the same parent folder, on its own branch `panther/<name>`. `<name>` is lowercase with hyphens and names the goal (`fix-login`).
+- Create, list and remove them only with `/panther:worktree` (it runs the Panther worktree script named at session start). At most 3 per repository.
+- Dependencies are shared with the parent, never reinstalled. If the work needs different dependencies, stop and ask the user.
+- Every separate setup is a copy: a copied database, a generated `.env`, its own port. Never touch the parent's database, `.env` or live services; use test modes only.
+- Remove a worktree as soon as its goal is achieved (`/panther:worktree done`). `/panther:clear` removes all of them on this computer.
 
 ## Secrets
 - Never put secrets (API keys, tokens, passwords, private keys) in code, commits, chat replies, logs, issues or documentation.
