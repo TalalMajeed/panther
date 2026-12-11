@@ -9,10 +9,17 @@ Personal rules and guidelines for project, file, report and code management, for
 - **Secrets guard:** blocks `git commit` when staged changes include `.env` files, private keys or text that looks like an API key or token.
 
 ## Install
-On this or any other machine with Claude Code:
+On any machine with Claude Code and an SSH key added to the `TalalMajeed` GitHub account (the repository is private):
 ```
-/plugin marketplace add <path-or-github-owner/repo>
+/plugin marketplace add git@github.com:TalalMajeed/panther.git
 /plugin install panther@panther
+```
+Keep the local copy in `~/Development/panther` (Panther fundamental rule).
+
+## Update
+After pushing changes, on each machine:
+```
+/plugin marketplace update panther
 ```
 
 ## Change the rules
