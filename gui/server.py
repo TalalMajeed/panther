@@ -150,12 +150,29 @@ def worktree_info(repo, path, now):
     }
 
 
+def shared_deps(repo, wts):
+    """The parent's dependency folders: top-level ones, plus nested ones (monorepo apps) that worktrees link to."""
+    root = repo.resolve()
+    paths = {d for d in DEP_DIRS}
+    paths.update(s["path"] for w in wts for s in w["shared"])
+    found = []
+    for rel in sorted(paths):
+        p = repo / rel
+        try:
+            inside = p.resolve().is_relative_to(root)
+        except (OSError, ValueError):
+            inside = False
+        if inside and p.is_dir() and not p.is_symlink():
+            found.append(rel)
+    return found
+
+
 def repo_info(repo, group, now):
     env = read_env(repo / ".env") or read_env(repo / ".env.example")
-    deps = [{"path": d, "kb": size_kb(repo / d)} for d in DEP_DIRS if (repo / d).is_dir() and not (repo / d).is_symlink()]
     dbfiles = [f.name for f in sorted(repo.iterdir()) if f.suffix in (".db", ".sqlite", ".sqlite3") and f.is_file()]
     total = size_kb(repo)
     wts = [worktree_info(repo, p, now) for p in sorted(repo.parent.glob(f".panther.{repo.name}.*")) if p.is_dir()]
+    deps = [{"path": d, "kb": size_kb(repo / d)} for d in shared_deps(repo, wts)]
     foreign = []
     for line in run(["git", "worktree", "list", "--porcelain"], repo).splitlines():
         if line.startswith("worktree "):
