@@ -14,6 +14,7 @@ A Claude Code plugin holding the owner's rules for projects, files, reports, cod
 - Validate: `claude plugin validate .`
 - Test the worktree script against a scratch folder: `PANTHER_DEV_ROOT=<tmp> bin/panther-worktree.sh ...`
 - Run the GUI against a test folder: `PANTHER_DEV_ROOT=<dir> python3 gui/server.py --port 4800`
+- Test HTTPS without touching the real setup: `PANTHER_HOME=<tmp>` with a certificate made by the functions in `bin/panther-gui.sh`, then `python3 gui/server.py --port 4800 --https-port 4801`
 - Test a hook: pipe a JSON event into it, e.g. `jq -n '{tool_name:"Bash",tool_input:{command:"git worktree add x"},cwd:"."}' | hooks/worktree-guard.sh`
 
 ## Releasing

@@ -3,9 +3,13 @@
 in ~/development. Standard library only. Listens on 127.0.0.1 so nothing leaves
 this computer, and never returns secrets (database URLs are reduced to type and name).
 
-    python3 gui/server.py [--port 4747]
+    python3 gui/server.py [--port 4747] [--https-port N]
+
+With a local name set up (~/.panther/domain, certificate in ~/.panther/tls), it also
+serves https://<name>: on macOS a LaunchDaemon opens ports 443 and 80 on 127.0.0.1 and
+hands them to this process, which runs as the user; port 80 redirects to https.
 """
-import argparse, json, os, socket, subprocess, time
+import argparse, ctypes, json, os, re, socket, ssl, subprocess, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
@@ -17,7 +21,20 @@ MARKER = ".panther-worktree.json"
 MAX_PER_REPO = 3
 STALE_DAYS = 7
 DEP_DIRS = ("node_modules", ".venv", "venv", "vendor")
+CONF = Path(os.environ.get("PANTHER_HOME", str(Path.home() / ".panther")))
 _sizes = {}
+
+
+def read_domain():
+    try:
+        d = (CONF / "domain").read_text().strip()
+    except OSError:
+        return None
+    return d if re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", d) else None
+
+
+DOMAIN = read_domain()
+ALLOWED_HOSTS = {"localhost", "127.0.0.1", "::1"} | ({DOMAIN} if DOMAIN else set())
 
 
 def run(args, cwd=None):
@@ -191,6 +208,13 @@ def state():
     }
 
 
+def host_ok(req):
+    """Only answer requests addressed to this computer's own names (blocks DNS rebinding)."""
+    h = (req.headers.get("Host") or "").strip().lower()
+    h = h[1:].split("]")[0] if h.startswith("[") else h.split(":")[0]
+    return h in ALLOWED_HOSTS
+
+
 class Handler(BaseHTTPRequestHandler):
     def send(self, code, body, ctype):
         data = body.encode() if isinstance(body, str) else body
@@ -202,6 +226,8 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
+        if not host_ok(self):
+            return self.send(421, "unknown host", "text/plain")
         path = urlparse(self.path).path
         if path in ("/", "/index.html"):
             self.send(200, (HERE / "index.html").read_bytes(), "text/html; charset=utf-8")
@@ -214,10 +240,106 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
+class Redirect(BaseHTTPRequestHandler):
+    """Port 80: send every request to https://<name>."""
+    def do_GET(self):
+        if not host_ok(self):
+            self.send_response(421)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        self.send_response(301)
+        self.send_header("Location", f"https://{DOMAIN}{self.path}")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    do_HEAD = do_GET
+
+    def log_message(self, *args):
+        pass
+
+
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+    tls = None
+
+    def finish_request(self, request, client_address):
+        if self.tls:  # TLS handshake in the request's own thread, so a slow client blocks no one
+            try:
+                request = self.tls.wrap_socket(request, server_side=True)
+            except (ssl.SSLError, OSError):
+                return
+        try:
+            super().finish_request(request, client_address)
+        finally:
+            if self.tls:
+                try:
+                    request.close()
+                except OSError:
+                    pass
+
+
+def launchd_sockets(name):
+    """Sockets launchd opened for this job (macOS LaunchDaemon "Sockets" key), or []."""
+    try:
+        lib = ctypes.CDLL("/usr/lib/libSystem.B.dylib")
+        fn = lib.launch_activate_socket
+    except (OSError, AttributeError):
+        return []
+    fn.restype = ctypes.c_int
+    fn.argtypes = [ctypes.c_char_p, ctypes.POINTER(ctypes.POINTER(ctypes.c_int)), ctypes.POINTER(ctypes.c_size_t)]
+    fds, cnt = ctypes.POINTER(ctypes.c_int)(), ctypes.c_size_t(0)
+    if fn(name.encode(), ctypes.byref(fds), ctypes.byref(cnt)) != 0:
+        return []
+    socks = [socket.socket(fileno=fds[i]) for i in range(cnt.value)]
+    lib.free.argtypes = [ctypes.c_void_p]
+    lib.free(fds)
+    return socks
+
+
+def from_socket(sock, handler, tls=None):
+    srv = Server(sock.getsockname()[:2], handler, bind_and_activate=False)
+    srv.socket.close()
+    srv.socket = sock
+    srv.server_address = sock.getsockname()[:2]
+    srv.tls = tls
+    return srv
+
+
+def bound(host, port, handler, tls=None):
+    srv = Server((host, port), handler)
+    srv.tls = tls
+    return srv
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Panther GUI")
     ap.add_argument("--port", type=int, default=int(os.environ.get("PANTHER_GUI_PORT", 4747)))
+    ap.add_argument("--https-port", type=int, default=0, help="also serve HTTPS on this port (testing, or systems without launchd)")
     ap.add_argument("--host", default="127.0.0.1")
     a = ap.parse_args()
-    print(f"Panther GUI on http://{a.host}:{a.port} for {DEV_ROOT}", flush=True)
-    ThreadingHTTPServer((a.host, a.port), Handler).serve_forever()
+
+    tls = None
+    if DOMAIN:
+        cert, key = CONF / "tls" / f"{DOMAIN}.pem", CONF / "tls" / f"{DOMAIN}-key.pem"
+        if cert.is_file() and key.is_file():
+            tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            tls.minimum_version = ssl.TLSVersion.TLSv1_2
+            tls.load_cert_chain(str(cert), str(key))
+
+    app = launchd_sockets("app")
+    servers = [from_socket(app[0], Handler) if app else bound(a.host, a.port, Handler)]
+    if tls:
+        servers += [from_socket(s, Handler, tls) for s in launchd_sockets("https")]
+        servers += [from_socket(s, Redirect) for s in launchd_sockets("http")]
+        if a.https_port:
+            servers.append(bound(a.host, a.https_port, Handler, tls))
+
+    for srv in servers:
+        scheme = "https" if srv.tls else "http"
+        print(f"Panther GUI: {scheme}://{srv.server_address[0]}:{srv.server_address[1]} ({'redirect' if srv.RequestHandlerClass is Redirect else 'dashboard'})", flush=True)
+    if DOMAIN and tls:
+        print(f"Panther GUI name: https://{DOMAIN}", flush=True)
+    for srv in servers[1:]:
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+    servers[0].serve_forever()

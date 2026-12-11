@@ -37,3 +37,11 @@ Panther keeps a small dashboard running at http://localhost:4747, reachable only
 - `/panther:gui stop` turns it off and keeps it off; `/panther:gui start` turns it back on.
 - After a Panther update, the next session copies the new files and restarts it.
 - Logs: `~/.panther/gui.log`.
+
+### A local https name (macOS)
+`/panther:gui domain panther` serves the dashboard at https://panther as well. macOS asks for your password twice:
+
+1. To trust a local certificate authority, created in `~/.panther/tls`, that can only sign for that one name (a critical name constraint), so it cannot be used to impersonate any other site.
+2. To add the name to `/etc/hosts` and install a LaunchDaemon (`/Library/LaunchDaemons/com.panther.gui.plist`) that opens 127.0.0.1 ports 80 and 443 at boot and hands them to the dashboard, which keeps running as you, not as root. http://panther redirects to https, and http://localhost:4747 keeps working.
+
+The certificate is renewed automatically at session start before it expires. `/panther:gui domain --remove` undoes all of it.
