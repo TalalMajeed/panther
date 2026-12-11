@@ -7,11 +7,13 @@ A Claude Code plugin holding the owner's rules for projects, files, reports, cod
 - `skills/*/SKILL.md`: detailed rules, loaded on demand by their `description`.
 - `commands/*.md`: slash commands (`/panther:<name>`).
 - `hooks/hooks.json`: SessionStart (rules, stale worktrees, repo check) and PreToolUse guards.
+- `gui/`: the dashboard (`server.py`, standard-library Python; `index.html`, one page). `bin/panther-gui.sh` installs it as a service from `~/.panther/gui`.
 - `hooks/*.sh`, `bin/panther-worktree.sh`: bash scripts; they must run on macOS's bash 3.2 and need `git` and `jq`.
 
 ## Commands
 - Validate: `claude plugin validate .`
 - Test the worktree script against a scratch folder: `PANTHER_DEV_ROOT=<tmp> bin/panther-worktree.sh ...`
+- Run the GUI against a test folder: `PANTHER_DEV_ROOT=<dir> python3 gui/server.py --port 4800`
 - Test a hook: pipe a JSON event into it, e.g. `jq -n '{tool_name:"Bash",tool_input:{command:"git worktree add x"},cwd:"."}' | hooks/worktree-guard.sh`
 
 ## Releasing

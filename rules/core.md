@@ -37,6 +37,7 @@ These are the device owner's standing rules. Follow them in every session, on ev
 - Dependencies are shared with the parent, never reinstalled. If the work needs different dependencies, stop and ask the user.
 - Every separate setup is a copy: a copied database, a generated `.env`, its own port. Never touch the parent's database, `.env` or live services; use test modes only.
 - Remove a worktree as soon as its goal is achieved (`/panther:worktree done`). `/panther:clear` removes all of them on this computer.
+- See every project and worktree at http://localhost:4747, the Panther GUI (`/panther:gui`).
 
 ## Secrets
 - Never put secrets (API keys, tokens, passwords, private keys) in code, commits, chat replies, logs, issues or documentation.

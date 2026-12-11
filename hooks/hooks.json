@@ -3,9 +3,22 @@
     "SessionStart": [
       {
         "hooks": [
-          { "type": "command", "command": "cat \"${CLAUDE_PLUGIN_ROOT}/rules/core.md\"; echo; echo \"Panther worktree script: ${CLAUDE_PLUGIN_ROOT}/bin/panther-worktree.sh\"" },
-          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/panther-worktree.sh\" stale 7" },
-          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/repo-check.sh\"" }
+          {
+            "type": "command",
+            "command": "cat \"${CLAUDE_PLUGIN_ROOT}/rules/core.md\"; echo; echo \"Panther worktree script: ${CLAUDE_PLUGIN_ROOT}/bin/panther-worktree.sh\""
+          },
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/panther-worktree.sh\" stale 7"
+          },
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/repo-check.sh\""
+          },
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/panther-gui.sh\" ensure"
+          }
         ]
       }
     ],
@@ -13,14 +26,23 @@
       {
         "matcher": "Bash",
         "hooks": [
-          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/commit-guard.sh\"" },
-          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/worktree-guard.sh\"" }
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/commit-guard.sh\""
+          },
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/worktree-guard.sh\""
+          }
         ]
       },
       {
         "matcher": "EnterWorktree|Agent|Task",
         "hooks": [
-          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/worktree-guard.sh\"" }
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/worktree-guard.sh\""
+          }
         ]
       }
     ]

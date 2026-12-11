@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panther · Worktrees</title>
+<style>
+:root{
+  --bg:#0b0b0f; --side:#0e0e13; --card:#121218; --hover:#17171e; --line:#24242e; --line2:#33333f;
+  --text:#ededf2; --muted:#8a8a99; --dim:#5c5c6b; --pink:#f0457a;
+  --mono:ui-monospace,"SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+
+/* sidebar */
+aside{background:var(--side);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;padding:20px 20px 18px;border-bottom:1px solid var(--line)}
+.brand i{width:14px;height:14px;background:var(--pink);border-radius:3px}
+.group{padding:16px 0 8px}
+.group h3{font-size:11px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;padding:0 20px 8px}
+.item{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-left:2px solid transparent;padding:8px 18px;text-align:left;color:var(--muted);cursor:pointer}
+.item:hover{background:var(--hover);color:var(--text)}
+.item.on{border-left-color:var(--pink);background:var(--hover);color:var(--text)}
+.item svg{width:16px;height:16px;flex:none}
+.item .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .count{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.item .flag{width:6px;height:6px;border-radius:50%;background:var(--pink);flex:none}
+
+/* main */
+main{min-width:0}
+.top{display:flex;align-items:center;gap:12px;padding:16px 28px;border-bottom:1px solid var(--line)}
+.top h1{font-size:18px;font-weight:600}
+.top .sub{color:var(--muted);font-size:13px}
+.phead{align-items:center}
+.top .fill{flex:1}
+.refresh{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;background:var(--card);border:1px solid var(--line);border-radius:3px;color:var(--text);cursor:pointer;font-size:13px}
+.refresh:hover{border-color:var(--line2)}
+.refresh:disabled{color:var(--muted);cursor:default}
+.refresh svg{width:14px;height:14px}
+#err{color:var(--pink);font-size:13px}
+.info{display:inline-grid;place-items:center;width:16px;height:16px;border:1px solid var(--line2);border-radius:50%;font:600 10px/1 -apple-system,system-ui,sans-serif;font-style:normal;color:var(--muted);cursor:default;position:relative;vertical-align:1px;flex:none}
+.info:hover{color:var(--text);border-color:var(--muted)}
+.info:hover::after{content:attr(data-i);position:absolute;left:-1px;top:calc(100% + 6px);background:#1c1c24;border:1px solid var(--line2);border-radius:3px;padding:5px 8px;font:12px/1.4 var(--mono);color:var(--text);white-space:nowrap;z-index:5}
+
+.filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 28px;border-bottom:1px solid var(--line);background:var(--side)}
+.filters input{background:var(--card);border:1px solid var(--line);border-radius:3px;height:32px;padding:0 10px;outline:0}
+.filters input{width:240px}
+.filters input:focus{border-color:var(--line2)}
+.dd{position:relative}
+.dd-btn{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 10px 0 12px;background:var(--card);border:1px solid var(--line);border-radius:3px;cursor:pointer;font-size:13px;color:var(--text);white-space:nowrap}
+.dd-btn:hover,.dd.open .dd-btn{border-color:var(--line2)}
+.dd-btn .pre{color:var(--muted)}
+.dd-btn svg{width:12px;height:12px;color:var(--muted);flex:none}
+.dd.open .dd-btn svg{transform:rotate(180deg)}
+.dd-list{display:none;position:absolute;top:calc(100% + 4px);left:0;min-width:100%;background:var(--card);border:1px solid var(--line2);border-radius:3px;padding:4px 0;z-index:30;list-style:none}
+.dd.open .dd-list{display:block}
+.dd-list button{display:block;width:100%;padding:7px 14px 7px 12px;background:none;border:0;border-left:2px solid transparent;color:var(--muted);text-align:left;cursor:pointer;font-size:13px;white-space:nowrap}
+.dd-list button:hover,.dd-list button:focus-visible{background:var(--hover);color:var(--text);outline:0}
+.dd-list button.on{border-left-color:var(--pink);color:var(--text)}
+.seg{display:flex;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.seg button{background:var(--card);border:0;border-left:1px solid var(--line);height:30px;padding:0 12px;color:var(--muted);cursor:pointer;font-size:13px}
+.seg button:first-child{border-left:0}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--pink);color:#fff}
+.filters .fill{flex:1}
+.clear{background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.clear:hover{color:var(--text)}
+
+.content{padding:24px 28px 48px;max-width:1280px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:3px;background:var(--card);margin-bottom:28px}
+.stat{padding:16px 18px;border-left:1px solid var(--line)}
+.stat:first-child{border-left:0}
+.stat span{color:var(--muted);font-size:12px}
+.stat b{display:block;font-size:24px;font-weight:600;margin-top:4px}
+h2{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0 0 12px}
+section{margin-bottom:32px}
+.project{border:1px solid var(--line);border-radius:3px;background:var(--card);margin-bottom:14px}
+.phead{display:flex;align-items:baseline;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.phead b{font-size:15px;font-weight:600}
+.phead span{color:var(--muted);font-size:12px}
+.phead .fill{flex:1}
+.diagram{padding:14px 16px}
+.diagram svg{display:block;width:100%;height:auto}
+.legend{display:flex;gap:20px;color:var(--muted);font-size:12px;margin:-4px 0 12px}
+.legend svg{vertical-align:middle;margin-right:6px}
+.idle{list-style:none;padding:4px 16px}
+.idle li{padding:9px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;font-size:13px}
+.idle li:last-child{border-bottom:0}
+
+table{width:100%;border-collapse:collapse;font-size:13px;border:1px solid var(--line);background:var(--card)}
+th{text-align:left;color:var(--muted);font-weight:500;font-size:12px;padding:9px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--hover)}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+.mono{font-family:var(--mono);font-size:12px}
+.muted{color:var(--muted)}
+.pink{color:var(--pink)}
+.bar{height:6px;background:var(--line);border-radius:2px;min-width:120px}
+.bar div{height:100%;background:var(--pink);border-radius:2px}
+.empty{color:var(--muted);padding:28px;text-align:center;border:1px solid var(--line);border-radius:3px;background:var(--card)}
+.scroll{overflow-x:auto}
+.scroll td,.scroll th{white-space:nowrap}
+.tree{display:flex;flex-direction:column;gap:8px}
+.node{border:1px solid var(--line2);border-radius:3px;background:var(--bg);padding:10px 12px;font-size:12px;min-width:0}
+.node b{display:block;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.node .row{display:flex;justify-content:space-between;gap:10px;margin-top:3px;color:var(--dim)}
+.node .row span:last-child{color:#b8b8c4;font-family:var(--mono);font-size:11px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.node.repo{border-color:var(--pink)}
+.node.deps{border-style:dashed}
+.node .goal{color:var(--muted);margin-top:3px}
+.node .facts{color:var(--dim);font-family:var(--mono);font-size:11px;margin-top:4px;word-break:break-word}
+.node .st{float:right;font-size:11px;color:var(--muted);margin-left:8px}
+.node.bad{border-color:var(--pink)}.node.bad .st{color:var(--pink)}
+.kids{display:flex;flex-direction:column;gap:8px;margin-left:12px;padding-left:12px;border-left:1.5px solid var(--pink)}
+.menu-btn,#statusDD{display:none}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  aside{position:sticky;top:0;z-index:20;height:auto;overflow:visible;border-right:0;border-bottom:1px solid var(--line)}
+  .brand{border-bottom:0;padding:12px 16px}
+  .menu-btn{display:flex;align-items:center;gap:8px;margin-left:auto;max-width:65%;height:32px;padding:0 10px;background:var(--card);border:1px solid var(--line);border-radius:3px;color:var(--text);cursor:pointer;font-size:13px;font-weight:500}
+  .menu-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .menu-btn svg{width:12px;height:12px;flex:none;color:var(--muted)}
+  #menu{display:none;position:absolute;left:0;right:0;top:100%;background:var(--side);border-bottom:1px solid var(--line);max-height:70vh;overflow-y:auto}
+  aside.open #menu{display:block}
+  aside.open .menu-btn svg{transform:rotate(180deg)}
+  .top{padding:14px 16px}.filters{padding:10px 16px}.content{padding:18px 16px 40px}
+  .filters input{flex:1 1 100%;width:auto}
+  #status{display:none}#statusDD{display:block}
+  .stats{grid-template-columns:1fr 1fr}.stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><i></i>Panther
+      <button class="menu-btn" id="menuBtn" aria-expanded="false"><span id="menuLabel">Overview</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg></button>
+    </div>
+    <nav id="menu">
+    <div class="group">
+      <h3>Views</h3>
+      <button class="item" data-view="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span class="name">Overview</span></button>
+      <button class="item" data-view="worktrees"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 4-6 3-11.3 7.3"/></svg><span class="name">Worktrees</span><span class="count" id="c-wt"></span></button>
+      <button class="item" data-view="storage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span class="name">Storage</span></button>
+    </div>
+    <div class="group">
+      <h3>Projects</h3>
+      <div id="plist"></div>
+    </div>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="top">
+      <h1 id="title">Overview</h1><span class="sub" id="sub"></span><i class="info" id="where" data-i="">i</i>
+      <div class="fill"></div>
+      <span id="err" hidden>Server not reachable</span>
+      <button class="refresh" id="refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11A8 8 0 0 0 6.3 6.3L4 8.5M4 4v4.5h4.5M4 13a8 8 0 0 0 13.7 4.7L20 15.5M20 20v-4.5h-4.5"/></svg><span>Refresh</span></button>
+    </div>
+    <div class="filters">
+      <input id="q" placeholder="Search worktrees, goals, branches" autocomplete="off">
+      <div class="seg" id="status">
+        <button data-s="all" class="on">All</button>
+        <button data-s="attention">Needs attention</button>
+        <button data-s="clean">Clean</button>
+        <button data-s="stale">Stale</button>
+      </div>
+      <div class="dd" id="statusDD"></div>
+      <div class="dd" id="sortDD"></div>
+      <div class="fill"></div>
+      <button class="clear" id="clear" hidden>Clear filters</button>
+    </div>
+    <div class="content" id="content"></div>
+  </main>
+</div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = kb => kb < 1024 ? `${kb} KB` : kb < 1048576 ? `${(kb / 1024).toFixed(kb < 10240 ? 1 : 0)} MB` : `${(kb / 1048576).toFixed(1)} GB`;
+const home = p => String(p).replace(/^\/Users\/[^/]+/, '~');
+const cut = (s, n) => (s = String(s ?? '')).length > n ? s.slice(0, n - 1) + '…' : s;
+
+/* filter state lives in the URL hash, so a reload keeps it */
+const F = Object.assign({view: 'overview', project: '', status: 'all', sort: 'name', q: ''}, Object.fromEntries(new URLSearchParams(location.hash.slice(1))));
+const save = () => { const p = new URLSearchParams(); for (const [k, v] of Object.entries(F)) if (v && !(k === 'view' && v === 'overview') && !(k === 'status' && v === 'all') && !(k === 'sort' && v === 'name')) p.set(k, v); history.replaceState(null, '', p.toString() ? '#' + p : location.pathname); };
+let S = null;
+
+async function load(){
+  const b = $('#refresh'); b.disabled = true; b.lastChild.textContent = 'Refreshing…';
+  try { S = await (await fetch('/api/state', {cache: 'no-store'})).json(); $('#err').hidden = true; render(); }
+  catch (e) { $('#err').hidden = false; }
+  finally { b.disabled = false; b.lastChild.textContent = 'Refresh'; }
+}
+$('#refresh').onclick = load;
+load();
+
+/* controls */
+$('#q').value = F.q;
+$('#q').oninput = e => { F.q = e.target.value.trim(); update(); };
+$$('#status button').forEach(b => b.onclick = () => { F.status = b.dataset.s; update(); });
+$$('.item[data-view]').forEach(b => b.onclick = () => { F.view = b.dataset.view; update(); });
+const menu = open => { $('aside').classList.toggle('open', open); $('#menuBtn').setAttribute('aria-expanded', open); };
+$('#menuBtn').onclick = () => menu(!$('aside').classList.contains('open'));
+document.addEventListener('click', e => { if (!e.target.closest('aside')) menu(false); });
+$('#menu').addEventListener('click', e => { if (e.target.closest('.item')) menu(false); });
+/* custom dropdown: a button and a flat option list */
+function dropdown(id, prefix, options, get, set){
+  const el = $(id);
+  el.innerHTML = `<button class="dd-btn" aria-haspopup="listbox" aria-expanded="false">${prefix ? `<span class="pre">${prefix}</span>` : ''}<span class="val"></span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg></button>
+    <ul class="dd-list" role="listbox">${options.map(([v, l]) => `<li><button role="option" data-v="${v}">${l}</button></li>`).join('')}</ul>`;
+  const btn = el.querySelector('.dd-btn'), opts = [...el.querySelectorAll('[data-v]')];
+  const open = o => { $$('.dd.open').forEach(d => { if (d !== el) d.classList.toggle('open', false); }); el.classList.toggle('open', o); btn.setAttribute('aria-expanded', o); if (o) (opts.find(b => b.classList.contains('on')) || opts[0]).focus(); };
+  btn.onclick = e => { e.stopPropagation(); open(!el.classList.contains('open')); };
+  opts.forEach((b, i) => {
+    b.onclick = e => { e.stopPropagation(); set(b.dataset.v); open(false); btn.focus(); };
+    b.onkeydown = e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); opts[(i + (e.key === 'ArrowDown' ? 1 : opts.length - 1)) % opts.length].focus(); } };
+  });
+  el.sync = () => { const v = get(); el.querySelector('.val').textContent = options.find(o => o[0] === v)[1]; opts.forEach(b => { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-selected', b.dataset.v === v); }); };
+  el.sync(); return el;
+}
+const sortDD = dropdown('#sortDD', 'Sort', [['name', 'Name'], ['size', 'Size'], ['age', 'Age']], () => F.sort, v => { F.sort = v; update(); });
+const statusDD = dropdown('#statusDD', '', [['all', 'All statuses'], ['attention', 'Needs attention'], ['clean', 'Clean'], ['stale', 'Stale']], () => F.status, v => { F.status = v; update(); });
+const closeAll = () => $$('.dd.open').forEach(d => d.classList.toggle('open', false));
+document.addEventListener('click', closeAll);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeAll(); menu(false); } });
+$('#clear').onclick = () => { Object.assign(F, {project: '', status: 'all', q: ''}); $('#q').value = ''; update(); };
+addEventListener('resize', () => S && render());
+function update(){ save(); sortDD.sync(); statusDD.sync(); if (S) render(); }
+
+/* filtering */
+const state = w => !w.managed ? 'not Panther' : w.dirty ? 'uncommitted' : w.ahead ? 'unpushed' : w.stale ? `${w.age_days} days old` : 'clean';
+const attention = w => !w.managed || !w.safe || w.stale;
+function keepWt(p, w){
+  const q = F.q.toLowerCase();
+  if (q && ![p.name, w.folder, w.goal, w.branch].some(s => s && s.toLowerCase().includes(q))) return false;
+  if (F.status === 'attention') return attention(w);
+  if (F.status === 'clean') return !attention(w);
+  if (F.status === 'stale') return w.stale;
+  return true;
+}
+const sorters = {
+  name: (a, b) => a.name.localeCompare(b.name),
+  size: (a, b) => (b.kb + (b.worktrees_kb || 0)) - (a.kb + (a.worktrees_kb || 0)),
+  age: (a, b) => (a.created || 0) - (b.created || 0),
+};
+function view(){
+  const q = F.q.toLowerCase(), filtering = F.status !== 'all' || q;
+  return S.projects
+    .filter(p => !F.project || p.path === F.project)
+    .map(p => ({...p, shown: p.worktrees.filter(w => keepWt(p, w)).sort(sorters[F.sort] === sorters.size ? (a, b) => b.kb - a.kb : sorters[F.sort])}))
+    .filter(p => !filtering || p.shown.length || (q && p.name.toLowerCase().includes(q) && F.status === 'all'))
+    .sort(F.sort === 'age' ? (a, b) => Math.min(...a.shown.map(w => w.created), Infinity) - Math.min(...b.shown.map(w => w.created), Infinity) : sorters[F.sort]);
+}
+
+function render(){
+  const P = view();
+  $('#c-wt').textContent = S.totals.worktrees;
+  $$('.item[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === F.view));
+  $$('#status button').forEach(b => b.classList.toggle('on', b.dataset.s === F.status));
+  $('#clear').hidden = !(F.project || F.q || F.status !== 'all');
+
+  $('#plist').innerHTML = [`<button class="item ${F.project ? '' : 'on'}" data-p=""><span class="name">All projects</span><span class="count">${S.projects.length}</span></button>`]
+    .concat([...S.projects].sort((a, b) => a.name.localeCompare(b.name)).map(p => `<button class="item ${F.project === p.path ? 'on' : ''}" data-p="${esc(p.path)}">
+      <span class="name">${esc(p.name)}</span>${p.worktrees.some(attention) || p.foreign.length ? '<span class="flag" title="Needs attention"></span>' : ''}<span class="count">${p.worktrees.length}</span></button>`)).join('');
+  $$('#plist .item').forEach(b => b.onclick = () => { F.project = b.dataset.p; update(); });
+
+  const proj = S.projects.find(p => p.path === F.project);
+  $('#title').textContent = {overview: 'Overview', worktrees: 'Worktrees', storage: 'Storage'}[F.view] || 'Overview';
+  $('#sub').textContent = proj ? proj.name : 'All projects';
+  $('#menuLabel').textContent = `${$('#title').textContent} · ${proj ? proj.name : 'All projects'}`;
+  $('#where').dataset.i = proj ? home(proj.path) : home(S.dev_root);
+
+  const c = $('#content');
+  if (F.view === 'worktrees') c.innerHTML = worktreeTable(P);
+  else if (F.view === 'storage') c.innerHTML = storage(P);
+  else c.innerHTML = stats(P) + diagrams(P) + `<section><h2>Storage</h2>${storage(P, true)}</section>`;
+  c.querySelectorAll('[data-open]').forEach(el => el.onclick = () => { F.project = el.dataset.open; F.view = 'overview'; update(); });
+}
+
+function stats(P){
+  const wts = P.flatMap(p => p.shown), att = wts.filter(attention).length;
+  return `<div class="stats">${[
+    ['Projects', P.length], ['Worktrees shown', wts.length],
+    ['Need attention', att, att ? 'pink' : ''], ['Saved by sharing', fmt(wts.reduce((a, w) => a + w.shared.reduce((b, s) => b + s.kb, 0), 0))],
+  ].map(([l, v, c]) => `<div class="stat"><span>${l}</span><b class="${c || ''}">${v}</b></div>`).join('')}</div>`;
+}
+
+function diagrams(P){
+  const busy = P.filter(p => p.shown.length || (F.status === 'all' && !F.q && p.foreign.length));
+  const idle = F.status === 'all' ? P.filter(p => !p.worktrees.length && !p.foreign.length) : [];
+  let h = `<section><h2>Worktrees</h2><div class="legend">
+    <span><svg width="22" height="6"><path d="M0 3h22" stroke="#f0457a" stroke-width="2"/></svg>Branch</span>
+    <span><svg width="22" height="6"><path d="M0 3h22" stroke="#5c5c6b" stroke-width="2" stroke-dasharray="4 3"/></svg>Shared dependencies (symlink)</span></div>`;
+  h += busy.length ? busy.map(p => `<div class="project"><div class="phead"><b>${esc(p.name)}</b><i class="info" data-i="${esc(home(p.path))}">i</i><div class="fill"></div>
+      <span>${p.worktrees.length} / ${p.limit} worktrees · ${fmt(p.kb + p.worktrees_kb)}</span></div><div class="diagram">${diagram(p)}</div></div>`).join('')
+    : `<div class="empty">${F.status !== 'all' || F.q ? 'No worktrees match these filters.' : 'No active worktrees. Create one with <span class="mono">/panther:worktree new &lt;repo&gt; &lt;name&gt; "&lt;goal&gt;"</span>'}</div>`;
+  if (idle.length) h += `<div class="project"><div class="phead"><b>Projects without worktrees</b></div><ul class="idle">${idle.map(p => `<li><span>${esc(p.name)}</span><span class="muted">${esc(p.branch)}</span></li>`).join('')}</ul></div>`;
+  return h + '</section>';
+}
+
+function worktreeTable(P){
+  const rows = P.flatMap(p => p.shown.map(w => [p, w]));
+  if (!rows.length) return '<div class="empty">No worktrees match these filters.</div>';
+  return `<div class="scroll"><table><thead><tr><th>Worktree</th><th>Project</th><th>Branch</th><th>Goal</th><th>Port</th><th>Database</th><th class="num">Disk</th><th class="num">Age</th><th>Status</th></tr></thead><tbody>${rows.map(([p, w]) => {
+    const st = state(w);
+    return `<tr><td class="mono">${esc(w.folder)}</td><td><a data-open="${esc(p.path)}" style="cursor:pointer;text-decoration:underline;text-underline-offset:3px">${esc(p.name)}</a></td><td class="mono muted">${esc(w.branch)}</td>
+      <td class="muted">${esc(cut(w.goal, 50) || '—')}</td><td class="mono">${esc(w.port ?? '—')}</td><td class="muted">${esc(w.database.type === 'none' ? '—' : w.database.type.replace('-copy', ' copy'))}</td>
+      <td class="num">${fmt(w.kb)}</td><td class="num">${w.age_days}d</td><td class="${st === 'clean' ? 'muted' : 'pink'}">${esc(st)}</td></tr>`;
+  }).join('')}</tbody></table></div>`;
+}
+
+function storage(P){
+  const rows = P.map(p => ({p, code: Math.max(p.kb - p.deps_kb, 0), deps: p.deps_kb, wt: p.worktrees_kb})).map(r => ({...r, total: r.code + r.deps + r.wt}));
+  if (F.sort === 'size') rows.sort((a, b) => b.total - a.total);
+  if (!rows.length) return '<div class="empty">No projects match these filters.</div>';
+  const max = Math.max(1, ...rows.map(r => r.total)), sum = k => rows.reduce((a, r) => a + r[k], 0);
+  return `<div class="scroll"><table><thead><tr><th>Project</th><th class="num">Code</th><th class="num">Shared deps</th><th class="num">Worktrees</th><th class="num">Saved by sharing</th><th class="num">Total</th><th></th></tr></thead><tbody>${rows.map(r => `<tr>
+    <td>${esc(r.p.name)}</td><td class="num">${fmt(r.code)}</td><td class="num">${fmt(r.deps)}</td><td class="num">${fmt(r.wt)}</td><td class="num muted">${fmt(r.p.saved_kb)}</td>
+    <td class="num"><b>${fmt(r.total)}</b></td><td style="width:20%"><div class="bar"><div style="width:${r.total / max * 100}%"></div></div></td></tr>`).join('')}
+    ${rows.length > 1 ? `<tr><td class="muted">Total</td><td class="num muted">${fmt(sum('code'))}</td><td class="num muted">${fmt(sum('deps'))}</td><td class="num muted">${fmt(sum('wt'))}</td><td class="num muted">${fmt(rows.reduce((a, r) => a + r.p.saved_kb, 0))}</td><td class="num"><b>${fmt(sum('total'))}</b></td><td></td></tr>` : ''}
+  </tbody></table></div>`;
+}
+
+/* narrow screens: the same wiring as a vertical tree */
+function tree(p){
+  const db = p.database ? `${p.database.type}${p.database.name ? ' · ' + p.database.name : ''}${p.database.local ? '' : ' (remote)'}` : p.db_files.length ? 'sqlite · ' + p.db_files.join(', ') : '—';
+  const row = (k, v) => `<div class="row"><span>${k}</span><span>${esc(v)}</span></div>`;
+  const kids = p.shown.map(w => {
+    const st = state(w), dbl = w.database.type === 'none' ? 'no database' : w.database.type.replace('-copy', ' copy');
+    return `<div class="node ${st === 'clean' ? '' : 'bad'}"><span class="st">${esc(st)}</span><b class="mono">${esc(w.folder)}</b>
+      <div class="goal">${esc(w.goal || 'No goal recorded')}</div><div class="facts">${esc(w.branch)} · :${esc(w.port ?? '—')} · ${esc(dbl)} · ${fmt(w.kb)}</div></div>`;
+  }).join('') + (F.status === 'all' && !F.q ? p.foreign.map(f => `<div class="node bad"><b class="mono">${esc(f.split('/').pop())}</b><div class="goal pink">Not a Panther worktree</div></div>`).join('') : '');
+  return `<div class="tree"><div class="node repo"><b>${esc(p.name)}</b>${row('branch', p.branch || '—')}${row('port', p.port || '—')}${row('database', db)}</div>
+    <div class="kids">${kids}</div>
+    <div class="node deps"><b style="color:var(--muted);font-weight:500;font-size:12px">Shared dependencies</b>${p.deps.length ? p.deps.map(d => row(d.path, fmt(d.kb))).join('') : '<div class="goal">none</div>'}</div></div>`;
+}
+
+/* repository and shared dependencies on the left, worktrees on the right */
+function diagram(p){
+  if (($('#content').clientWidth || 1100) < 680) return tree(p);
+  const W = Math.max(($('#content').clientWidth || 1100) - 90, 600);
+  const list = [...p.shown, ...(F.status === 'all' && !F.q ? p.foreign.map(f => ({foreign: true, folder: f.split('/').pop()})) : [])];
+  const n = list.length, rowH = 64, gap = 12;
+  const lw = Math.min(260, W * .3), wx = W - Math.min(460, W * .5), ww = W - wx - 1;
+  const repoH = 84, depsH = 30 + Math.max(p.deps.length, 1) * 18;
+  const H = Math.max(n * rowH + (n - 1) * gap, repoH + depsH + 16) + 2;
+  const listY = (H - (n * rowH + (n - 1) * gap)) / 2, repoY = 1, depsY = H - depsH - 1;
+  const t = (x, y, s, a = '') => `<text x="${x}" y="${y}" ${a}>${esc(s)}</text>`;
+  const M = 'font-family="ui-monospace,SF Mono,Menlo,monospace"';
+  const rx = lw, ry = repoY + repoH / 2, dy = depsY + depsH / 2, mx = (lw + wx) / 2;
+  let g = '';
+
+  list.forEach((w, i) => {
+    const y = listY + i * (rowH + gap);
+    g += `<path d="M${rx} ${ry} C${mx} ${ry} ${mx} ${y + 22} ${wx} ${y + 22}" fill="none" stroke="${w.foreign ? '#5c5c6b' : '#f0457a'}" stroke-width="1.5"/>`;
+    if (w.shared && w.shared.length) g += `<path d="M${wx} ${y + 46} C${mx} ${y + 46} ${mx} ${dy} ${lw} ${dy}" fill="none" stroke="#5c5c6b" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  });
+
+  const db = p.database ? `${p.database.type}${p.database.name ? ' · ' + p.database.name : ''}${p.database.local ? '' : ' (remote)'}` : p.db_files.length ? 'sqlite · ' + p.db_files.join(', ') : '—';
+  g += `<rect x="0.5" y="${repoY}" width="${lw}" height="${repoH}" rx="3" fill="#0b0b0f" stroke="#f0457a"/>
+    ${t(14, repoY + 22, cut(p.name, 26), 'fill="#ededf2" font-size="13" font-weight="600"')}
+    ${[['branch', p.branch || '—'], ['port', p.port || '—'], ['database', db]].map(([k, v], i) =>
+      t(14, repoY + 44 + i * 15, k, 'fill="#5c5c6b" font-size="11"') + t(lw - 12, repoY + 44 + i * 15, cut(v, 28), `fill="#b8b8c4" font-size="11" text-anchor="end" ${M}`)).join('')}`;
+
+  g += `<rect x="0.5" y="${depsY}" width="${lw}" height="${depsH}" rx="3" fill="#0b0b0f" stroke="#33333f" stroke-dasharray="4 3"/>
+    ${t(14, depsY + 19, 'Shared dependencies', 'fill="#8a8a99" font-size="11"')}
+    ${p.deps.length ? p.deps.map((d, i) => t(14, depsY + 38 + i * 18, d.path, `fill="#ededf2" font-size="11" ${M}`) + t(lw - 12, depsY + 38 + i * 18, fmt(d.kb), 'fill="#8a8a99" font-size="11" text-anchor="end"')).join('')
+      : t(14, depsY + 38, 'none', 'fill="#5c5c6b" font-size="11"')}`;
+
+  list.forEach((w, i) => {
+    const y = listY + i * (rowH + gap);
+    if (w.foreign) {
+      g += `<rect x="${wx}" y="${y}" width="${ww}" height="${rowH}" rx="3" fill="#0b0b0f" stroke="#33333f"/>
+        ${t(wx + 14, y + 24, cut(w.folder, 44), `fill="#ededf2" font-size="12" ${M}`)}${t(wx + 14, y + 44, 'Not a Panther worktree: remove it or recreate it with Panther', 'fill="#f0457a" font-size="11"')}`;
+      return;
+    }
+    const st = state(w), bad = st !== 'clean';
+    const dbl = w.database.type === 'none' ? 'no database' : w.database.type.replace('-copy', ' copy');
+    const facts = `${w.branch}  ·  :${w.port ?? '—'}  ·  ${dbl}  ·  ${fmt(w.kb)}`;
+    g += `<rect x="${wx}" y="${y}" width="${ww}" height="${rowH}" rx="3" fill="#0b0b0f" stroke="${bad ? '#f0457a' : '#33333f'}"/>
+      ${t(wx + 14, y + 22, cut(w.folder, Math.floor((ww - 130) / 7.2)), `fill="#ededf2" font-size="12" font-weight="600" ${M}`)}
+      ${t(wx + ww - 14, y + 22, st, `fill="${bad ? '#f0457a' : '#8a8a99'}" font-size="11" text-anchor="end"`)}
+      ${t(wx + 14, y + 39, cut(w.goal || 'No goal recorded', Math.floor((ww - 28) / 6.3)), 'fill="#8a8a99" font-size="11"')}
+      ${t(wx + 14, y + 55, cut(facts, Math.floor((ww - 28) / 6.6)), `fill="#5c5c6b" font-size="10.5" ${M}`)}`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" font-family="-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif">${g}</svg>`;
+}
+</script>
+</body>
+</html>
