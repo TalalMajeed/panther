@@ -7,7 +7,7 @@ description: Panther rules for writing and storing reports, summaries, analyses 
 
 ## Where and how they are named
 - About a project: `<project>/docs/reports/YYYY-MM-DD-<topic>.md`.
-- Not about a project: `~/Documents/Reports/YYYY-MM-DD-<topic>.md`.
+- Not about a project: `~/development/reports/YYYY-MM-DD-<topic>.md`.
 - Use Markdown unless the user asks for another format (PDF, Word, slides).
 
 ## Structure

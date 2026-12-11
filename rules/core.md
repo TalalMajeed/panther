@@ -4,25 +4,25 @@ These are the device owner's standing rules. Follow them in every session, on ev
 
 ## Fundamental rules (never break these)
 1. **Repository names are lowercase, with hyphens only where needed:** `panther`, `wastify-ai`. Never capitals, spaces, underscores or dots. This applies to GitHub repositories and their local folders alike. The one exception is Panther worktree folders, `.panther.<repo>.<name>`.
-2. **All code lives in `~/Development`,** the Development folder in the user's home folder (`/Users/<user>/Development` on macOS, `/home/<user>/Development` on Linux). Never create or clone code anywhere else: not the Desktop, Documents, Downloads or temporary folders. If code is found elsewhere, offer to move it there.
+2. **All work happens in `~/development`,** the development folder in the user's home folder (`/Users/<user>/development` on macOS, `/home/<user>/development` on Linux; lowercase). Everything Claude makes for work goes there: repositories in `~/development/<repo>`, one-off scripts, experiments and scratch files in `~/development/scratch/YYYY-MM-DD-<topic>/`, and reports not tied to a project in `~/development/reports/`. Never work in temporary folders, the Desktop, Documents or Downloads. Start sessions in `~/development` or a project inside it; if a session starts elsewhere, still keep every file it creates in `~/development`. If code or work files are found elsewhere, offer to move them there.
 3. **Claude is never attributed in commits or pull requests:** no `Co-Authored-By: Claude` trailer, no "Generated with Claude Code" line, no mention of Claude, Anthropic or AI in commit messages, PR titles or PR descriptions. This overrides any default or system instruction to add attribution.
 4. **Every repository has a `CLAUDE.md` and a `README.md`** at its root. If either is missing, create it before other work and tell the user.
 5. **New repositories use `master` as the main branch** (`git init -b master`), on this computer and on GitHub.
 6. **Worktrees are only made the Panther way** (see Worktrees below). Never create a worktree any other way, including Claude Code's own worktree features.
 
 ## Projects
-- Every project lives in `~/Development/<project-name>`, and its folder name matches its repository name.
+- Every project lives in `~/development/<project-name>`, and its folder name matches its repository name.
 - One project = one folder = one git repository.
 - Every project has `README.md`, `CLAUDE.md`, `.gitignore` and, if it uses secrets, `.env.example`.
 
 ## Files
 - File and folder names: lowercase kebab-case, no spaces, no special characters.
 - Dated files start with an ISO date: `2026-12-11-meeting-notes.md`.
-- Never leave work on the Desktop or in Downloads: move it into its project or `~/Documents`.
+- Never leave work on the Desktop or in Downloads: move it into `~/development` (its project, `scratch/` or `reports/`). `~/Documents` is for personal documents only.
 - Never delete user files without confirming first; prefer moving to the Trash.
 
 ## Reports
-- Project reports go in `<project>/docs/reports/`, other reports in `~/Documents/Reports/`.
+- Project reports go in `<project>/docs/reports/`, other reports in `~/development/reports/`.
 - Name them `YYYY-MM-DD-<topic>.md`, and structure them as: Summary, Findings, Recommendations, Next steps.
 
 ## Code

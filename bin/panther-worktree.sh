@@ -7,11 +7,11 @@
 #   panther-worktree.sh clear [--confirm] [--force]   remove every Panther worktree (dry run without --confirm)
 #   panther-worktree.sh stale [days]                  worktrees older than <days> (default 7)
 #
-# <repo> is a repository name in ~/Development or a path to one.
+# <repo> is a repository name in ~/development or a path to one.
 # Exit codes: 0 done, 1 error, 3 refused because of unsaved work (rerun with --force once the user agrees).
 
 set -u
-DEV_ROOT="${PANTHER_DEV_ROOT:-$HOME/Development}"
+DEV_ROOT="${PANTHER_DEV_ROOT:-$HOME/development}"
 MAX_PER_REPO=3
 MARKER=".panther-worktree.json"
 NAME_RE='^[a-z0-9]+(-[a-z0-9]+)*$'

@@ -7,7 +7,7 @@ Personal rules and guidelines for project, file, report and code management, for
 - **Skills** with the details, loaded when the work calls for them: `project-management`, `file-management`, `reports`, `code-management`, `worktrees`.
 - **Commands:** `/panther:new-project <name> [description]` creates a project with the standard layout; `/panther:audit` checks the current project against the rules; `/panther:worktree new|list|done` manages worktrees; `/panther:clear` removes every Panther worktree on the computer.
 - **Worktrees:** `.panther.<repo>.<name>` beside the repository, sharing dependencies, with copied databases and a generated `.env`; other kinds of worktree are blocked.
-- **Repository check:** at session start, flags a repository missing `CLAUDE.md` or `README.md`, outside `~/Development`, or badly named.
+- **Repository check:** at session start, flags a repository missing `CLAUDE.md` or `README.md`, outside `~/development`, or badly named, and reminds Claude when a session starts outside `~/development`.
 - **Commit guard:** blocks commits and pull requests that attribute Claude, and commits whose staged changes include `.env` files, private keys or text that looks like an API key or token.
 
 ## Install
@@ -16,7 +16,7 @@ On any machine with Claude Code and an SSH key added to the `TalalMajeed` GitHub
 /plugin marketplace add git@github.com:TalalMajeed/panther.git
 /plugin install panther@panther
 ```
-Keep the local copy in `~/Development/panther` (Panther fundamental rule).
+Keep the local copy in `~/development/panther` (Panther fundamental rule).
 
 ## Update
 After pushing changes, on each machine:

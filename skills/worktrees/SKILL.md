@@ -8,9 +8,9 @@ description: Panther rules for git worktrees. Use whenever parallel or isolated 
 Panther worktrees are the only worktrees allowed on this computer. They are built for speed: nothing is reinstalled, nothing of the parent is touched, and everything is removed when the goal is met.
 
 ## The shape of a worktree
-For a repository `~/Development/datacode`, a worktree named `fix-login` is:
+For a repository `~/development/datacode`, a worktree named `fix-login` is:
 ```text
-~/Development/
+~/development/
 ├── datacode/                       the repository (parent)
 └── .panther.datacode.fix-login/    the worktree, side by side, on branch panther/fix-login
     ├── .panther-worktree.json      marker: repo, branch, goal, created, port, database copy
@@ -31,7 +31,7 @@ Run the Panther worktree script (its full path is given at session start as "Pan
 | Remove one | `panther-worktree.sh done <repo> <name>` |
 | Remove all | `panther-worktree.sh clear` (dry run), then `clear --confirm` |
 
-Never run `git worktree add` yourself, and never use Claude Code's own worktree features (EnterWorktree, agents with worktree isolation): the Panther guard blocks them. `<repo>` may be a name in `~/Development` or a path.
+Never run `git worktree add` yourself, and never use Claude Code's own worktree features (EnterWorktree, agents with worktree isolation): the Panther guard blocks them. `<repo>` may be a name in `~/development` or a path.
 
 ## What creation does
 1. Creates the worktree on a new branch `panther/<name>` from the parent's current commit.

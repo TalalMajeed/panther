@@ -14,9 +14,10 @@ description: Panther rules for naming, organizing, moving and cleaning up files 
 ## Where things go
 | What | Where |
 | --- | --- |
-| Code and anything in a project | `~/Development/<project>/` |
-| Reports not tied to a project | `~/Documents/Reports/` |
-| Personal and university documents | `~/Documents/<area>/`, e.g. `~/Documents/university/` |
+| Code and anything in a project | `~/development/<project>/` |
+| Reports not tied to a project | `~/development/reports/` |
+| One-off scripts, experiments, scratch work | `~/development/scratch/YYYY-MM-DD-<topic>/`, deleted when no longer needed |
+| Personal and university documents (not work) | `~/Documents/<area>/`, e.g. `~/Documents/university/` |
 | Images and screenshots to keep | `~/Pictures/<topic>/` |
 | Installers and one-off downloads | `~/Downloads/`, emptied regularly |
 

@@ -6,8 +6,8 @@ description: Panther rules for creating, organizing and maintaining projects on 
 # Project management
 
 ## Where projects live
-- Fundamental rule: all code lives in `~/Development/<project-name>`, never anywhere else (Desktop, Documents, Downloads, temporary folders). Clone repositories there too.
-- Group several related projects in one parent folder only when the user asks, e.g. `~/Development/operify/<project>`.
+- Fundamental rule: all work happens in `~/development`, and every project lives in `~/development/<project-name>`, never anywhere else (Desktop, Documents, Downloads, temporary folders). Clone repositories there too.
+- Group several related projects in one parent folder only when the user asks, e.g. `~/development/operify/<project>`.
 - Fundamental rule: names are lowercase, with hyphens only where needed (`panther`, `wastify-ai`), and the folder name always matches the GitHub repository name. They describe the product, not the technology.
 
 ## Standard layout
@@ -38,4 +38,4 @@ Keep it short: the stack, commands to run/test/build, and any project rule that 
 Prefer the `/panther:new-project` command, which builds this layout. Initialize git with `master` as the default branch (Panther fundamental rule), and create the GitHub repository (private by default) only when the user asks.
 
 ## Archiving
-Finished or abandoned projects move to `~/Development/_archive/<project-name>` rather than being deleted.
+Finished or abandoned projects move to `~/development/_archive/<project-name>` rather than being deleted.

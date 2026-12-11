@@ -7,7 +7,7 @@ description: Panther rules for git, GitHub, branches, commits, pull requests, de
 
 ## Git and GitHub
 - GitHub account: `TalalMajeed`. Remotes use SSH: `git@github.com:TalalMajeed/<repo>.git`.
-- Fundamental rule: repository names are lowercase, with hyphens only where needed (`panther`, `wastify-ai`): no capitals, spaces, underscores or dots. The local folder in `~/Development` has the same name.
+- Fundamental rule: repository names are lowercase, with hyphens only where needed (`panther`, `wastify-ai`): no capitals, spaces, underscores or dots. The local folder in `~/development` has the same name.
 - New repositories are private unless the user says otherwise.
 - Fundamental rule: new repositories use `master` as the default branch (`git init -b master`; on GitHub, push `master` first). Existing repositories keep their current default branch unless the user asks. Work happens on branches named `feat/<short-topic>`, `fix/<short-topic>`, `chore/<short-topic>` or `docs/<short-topic>`.
 - Never commit, push, force-push, merge, rebase shared branches or delete branches unless the user asks.
