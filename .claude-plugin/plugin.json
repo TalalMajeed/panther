@@ -1,0 +1,7 @@
+{
+  "name": "panther",
+  "version": "0.2.0",
+  "description": "Personal rules for project, file, report and code management, loaded into every Claude Code session on any device.",
+  "author": { "name": "Talal Majeed" },
+  "license": "MIT"
+}

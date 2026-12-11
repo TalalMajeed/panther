@@ -1,0 +1,11 @@
+{
+  "name": "panther",
+  "owner": { "name": "Talal Majeed" },
+  "plugins": [
+    {
+      "name": "panther",
+      "source": "./",
+      "description": "Personal rules for project, file, report and code management."
+    }
+  ]
+}

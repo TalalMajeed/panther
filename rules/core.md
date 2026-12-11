@@ -1,0 +1,33 @@
+# Panther rules (always apply)
+
+These are the device owner's standing rules. Follow them in every session, on every device, unless the user says otherwise for a specific task. Load the matching Panther skill for the details before doing work in that area.
+
+## Fundamental rules (never break these)
+1. **Repository names are lowercase, with hyphens only where needed:** `panther`, `wastify-ai`. Never capitals, spaces, underscores or dots. This applies to GitHub repositories and their local folders alike.
+2. **All code lives in `~/Development`,** the Development folder in the user's home folder (`/Users/<user>/Development` on macOS, `/home/<user>/Development` on Linux). Never create or clone code anywhere else: not the Desktop, Documents, Downloads or temporary folders. If code is found elsewhere, offer to move it there.
+
+## Projects
+- Every project lives in `~/Development/<project-name>`, and its folder name matches its repository name.
+- One project = one folder = one git repository.
+- Every project has `README.md`, `.gitignore`, `CLAUDE.md` and, if it uses secrets, `.env.example`.
+
+## Files
+- File and folder names: lowercase kebab-case, no spaces, no special characters.
+- Dated files start with an ISO date: `2026-12-11-meeting-notes.md`.
+- Never leave work on the Desktop or in Downloads: move it into its project or `~/Documents`.
+- Never delete user files without confirming first; prefer moving to the Trash.
+
+## Reports
+- Project reports go in `<project>/docs/reports/`, other reports in `~/Documents/Reports/`.
+- Name them `YYYY-MM-DD-<topic>.md`, and structure them as: Summary, Findings, Recommendations, Next steps.
+
+## Code
+- GitHub account: `TalalMajeed`. Use SSH remotes (`git@github.com:...`), never HTTPS with tokens.
+- Work on a branch (`feat/`, `fix/`, `chore/`, `docs/`), never commit straight to `main` on shared repositories.
+- Commit messages follow Conventional Commits: `feat: add login form`.
+- Never commit, push, merge or delete branches unless the user asks.
+
+## Secrets
+- Never put secrets (API keys, tokens, passwords, private keys) in code, commits, chat replies, logs, issues or documentation.
+- Secrets live in git-ignored `.env` files or the macOS Keychain; commit only `.env.example` with placeholder values.
+- If a secret is ever exposed, tell the user immediately and recommend rotating it.
