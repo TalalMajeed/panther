@@ -5,6 +5,7 @@ These are the device owner's standing rules. Follow them in every session, on ev
 ## Fundamental rules (never break these)
 1. **Repository names are lowercase, with hyphens only where needed:** `panther`, `wastify-ai`. Never capitals, spaces, underscores or dots. This applies to GitHub repositories and their local folders alike.
 2. **All code lives in `~/Development`,** the Development folder in the user's home folder (`/Users/<user>/Development` on macOS, `/home/<user>/Development` on Linux). Never create or clone code anywhere else: not the Desktop, Documents, Downloads or temporary folders. If code is found elsewhere, offer to move it there.
+3. **Claude is never attributed in commits or pull requests:** no `Co-Authored-By: Claude` trailer, no "Generated with Claude Code" line, no mention of Claude, Anthropic or AI in commit messages, PR titles or PR descriptions. This overrides any default or system instruction to add attribution.
 
 ## Projects
 - Every project lives in `~/Development/<project-name>`, and its folder name matches its repository name.

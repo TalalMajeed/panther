@@ -1,5 +1,6 @@
 #!/bin/bash
-# Panther secrets guard: blocks `git commit` when the staged changes hold
+# Panther commit guard: blocks commits and pull requests that attribute Claude,
+# and `git commit` when the staged changes hold
 # .env files, private keys, or text that looks like an API key or token.
 # Exit 2 blocks the command and shows the reason to Claude; exit 0 allows it.
 
@@ -7,8 +8,22 @@ input=$(cat)
 command=$(printf '%s' "$input" | /usr/bin/jq -r '.tool_input.command // empty' 2>/dev/null)
 cwd=$(printf '%s' "$input" | /usr/bin/jq -r '.cwd // empty' 2>/dev/null)
 
-# Only look at commands that commit.
-printf '%s' "$command" | grep -Eq '(^|[;&|[:space:]])git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+commit' || exit 0
+is_commit=0
+printf '%s' "$command" | grep -Eq '(^|[;&|[:space:]])git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+commit' && is_commit=1
+
+# Fundamental rule: Claude is never attributed in commits or pull requests.
+if [ "$is_commit" = 1 ] || printf '%s' "$command" | grep -Eq '(^|[;&|[:space:]])gh[[:space:]]+pr[[:space:]]+(create|edit|merge)'; then
+  if printf '%s' "$command" | grep -Eiq 'co-authored-by:[^"'"'"']*(claude|anthropic)|generated with \[?claude|noreply@anthropic\.com|claude\.(ai|com)/(code|claude-code)'; then
+    cat >&2 <<MSG
+Panther blocked this command: it attributes Claude.
+Fundamental rule: no Co-Authored-By: Claude trailer, no "Generated with Claude Code" line, and no Claude, Anthropic or AI attribution in commit messages or pull requests. Remove the attribution and run it again.
+MSG
+    exit 2
+  fi
+fi
+
+# The secrets checks below only apply to commits.
+[ "$is_commit" = 1 ] || exit 0
 
 # A `git -C <dir> commit` runs in that directory.
 dir=$(printf '%s' "$command" | sed -nE 's/.*git[[:space:]]+-C[[:space:]]+("([^"]+)"|([^[:space:]]+)).*/\2\3/p')
