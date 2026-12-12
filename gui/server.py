@@ -23,6 +23,8 @@ STALE_DAYS = 7
 DEP_DIRS = ("node_modules", ".venv", "venv", "vendor")
 CONF = Path(os.environ.get("PANTHER_HOME", str(Path.home() / ".panther")))
 _sizes = {}
+_sizes_lock = threading.Lock()
+_measuring = set()
 
 
 def read_domain():
@@ -44,16 +46,37 @@ def run(args, cwd=None):
         return ""
 
 
-def size_kb(path, ttl=60):
-    """Disk use of a folder in KB, cached; du does not follow symlinks, so shared folders count once."""
-    key, now = str(path), time.time()
-    hit = _sizes.get(key)
-    if hit and now - hit[0] < ttl:
-        return hit[1]
+def _measure(key):
     out = run(["du", "-sk", key])
-    kb = int(out.split()[0]) if out else 0
-    _sizes[key] = (now, kb)
+    with _sizes_lock:
+        old = _sizes.get(key)
+        # A du that failed or timed out keeps the last good size instead of reporting 0.
+        kb = int(out.split()[0]) if out else (old[1] if old else 0)
+        _sizes[key] = (time.time(), kb)
+        _measuring.discard(key)
     return kb
+
+
+def size_kb(path, ttl=60):
+    """Disk use of a folder in KB; du does not follow symlinks, so shared folders count once.
+    A size older than ttl is returned as it is and measured again in the background,
+    so a page load never waits on du once a folder has been measured."""
+    key, now = str(path), time.time()
+    with _sizes_lock:
+        hit = _sizes.get(key)
+        if hit and now - hit[0] < ttl:
+            return hit[1]
+        if hit:
+            if key not in _measuring:
+                _measuring.add(key)
+                threading.Thread(target=_measure, args=(key,), daemon=True).start()
+            return hit[1]
+    return _measure(key)
+
+
+def measuring():
+    with _sizes_lock:
+        return bool(_measuring)
 
 
 def is_repo(d):
@@ -210,6 +233,7 @@ def state():
         "host": socket.gethostname().split(".")[0],
         "dev_root": str(DEV_ROOT),
         "stale_days": STALE_DAYS,
+        "measuring": measuring(),
         "projects": repos,
         "totals": {
             "projects": len(repos),
